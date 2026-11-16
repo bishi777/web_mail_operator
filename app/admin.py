@@ -67,8 +67,14 @@ admin.site.unregister(User)
 admin.site.register(User, UserAdmin)
 
 
+# 一覧の「名前」列。見出しクリックでもよみがな順に並べる
+@admin.display(description="名前", ordering="name_kana")
+def chara_name(obj):
+    return obj.name
+
+
 class PcmaxAdmin(admin.ModelAdmin):
-    list_display = ('name', 'login_id', 'post_title', 'is_active','memo')  # 表示するフィールドを指定
+    list_display = (chara_name, 'login_id', 'post_title', 'is_active','memo')  # 表示するフィールドを指定
     ordering = ('name_kana', 'name')  # よみがな順（未入力はリストの最後）
     # 編集可能なフィールドを指定（必要に応じて）
     fields = (
@@ -124,7 +130,7 @@ admin.site.register(Pcmax, PcmaxAdmin)
 
 
 class HappymailAdmin(admin.ModelAdmin):
-    list_display = ['name', 'post_title', 'login_id', 'is_active', 'memo']
+    list_display = [chara_name, 'post_title', 'login_id', 'is_active', 'memo']
     ordering = ('name_kana', 'name')  # よみがな順（未入力はリストの最後）
     fields = [
         'user_id', 'name', 'name_kana', 'login_id', 'password', 'post_title', 
@@ -201,7 +207,7 @@ admin.site.register(Happymail, HappymailAdmin)
 
 class JmailAdmin(admin.ModelAdmin):
     form = JmailAdminForm
-    list_display = ['name',  'login_id', 'is_active','memo']
+    list_display = [chara_name,  'login_id', 'is_active','memo']
     ordering = ('name_kana', 'name')  # よみがな順（未入力はリストの最後）
     fields = [
         'user_id', 'name', 'name_kana', 'login_id', 'password', 'post_title', 
@@ -260,7 +266,7 @@ class JmailAdmin(admin.ModelAdmin):
 admin.site.register(Jmail, JmailAdmin)
 
 class IkukuruAdmin(admin.ModelAdmin):
-    list_display = ['name',  'login_mail_address', 'is_active','memo']
+    list_display = [chara_name,  'login_mail_address', 'is_active','memo']
     ordering = ('name_kana', 'name')  # よみがな順（未入力はリストの最後）
     fields = [
         'user_id', 'name', 'name_kana', 'login_mail_address', 'password',  'post_title','post_content',
