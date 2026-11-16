@@ -69,10 +69,10 @@ admin.site.register(User, UserAdmin)
 
 class PcmaxAdmin(admin.ModelAdmin):
     list_display = ('name', 'login_id', 'post_title', 'is_active','memo')  # 表示するフィールドを指定
-    ordering = ('name',)  # キャラ名順（ひらがな→カタカナ→漢字の文字コード順）
+    ordering = ('name_kana', 'name')  # よみがな順（未入力はリストの最後）
     # 編集可能なフィールドを指定（必要に応じて）
     fields = (
-        'name', 'user_id', 'login_id', 'password',   'post_title', 'post_content', 'return_foot_message','mail_img',
+        'name', 'name_kana', 'user_id', 'login_id', 'password',   'post_title', 'post_content', 'return_foot_message','mail_img',
         'fst_mail', 'second_message', 'condition_message', 'confirmation_mail', 
         'mail_address', 'gmail_password',
         'date_of_birth', 'self_promotion', 
@@ -125,9 +125,9 @@ admin.site.register(Pcmax, PcmaxAdmin)
 
 class HappymailAdmin(admin.ModelAdmin):
     list_display = ['name', 'post_title', 'login_id', 'is_active', 'memo']
-    ordering = ('name',)  # キャラ名順
+    ordering = ('name_kana', 'name')  # よみがな順（未入力はリストの最後）
     fields = [
-        'user_id', 'name', 'login_id', 'password', 'post_title', 
+        'user_id', 'name', 'name_kana', 'login_id', 'password', 'post_title', 
         'post_contents', 'return_foot_message', 'fst_message',
         'post_return_message',  'second_message', 
         'condition_message', 'confirmation_mail',
@@ -202,9 +202,9 @@ admin.site.register(Happymail, HappymailAdmin)
 class JmailAdmin(admin.ModelAdmin):
     form = JmailAdminForm
     list_display = ['name',  'login_id', 'is_active','memo']
-    ordering = ('name',)  # キャラ名順
+    ordering = ('name_kana', 'name')  # よみがな順（未入力はリストの最後）
     fields = [
-        'user_id', 'name', 'login_id', 'password', 'post_title', 
+        'user_id', 'name', 'name_kana', 'login_id', 'password', 'post_title', 
         'post_contents', 'return_foot_message', 'fst_message', 'post_return_message',
         'second_message',  'confirmation_mail', 'conditions_message',
         'chara_image','mail_address_image',
@@ -261,9 +261,9 @@ admin.site.register(Jmail, JmailAdmin)
 
 class IkukuruAdmin(admin.ModelAdmin):
     list_display = ['name',  'login_mail_address', 'is_active','memo']
-    ordering = ('name',)  # キャラ名順
+    ordering = ('name_kana', 'name')  # よみがな順（未入力はリストの最後）
     fields = [
-        'user_id', 'name', 'login_mail_address', 'password',  'post_title','post_content',
+        'user_id', 'name', 'name_kana', 'login_mail_address', 'password',  'post_title','post_content',
         'fst_message',  'return_foot_message','second_message', 'condition_message', 'confirmation_mail', 'chara_image',
         'self_promotion', 'age', 'height', 'body_shape', 'blood_type', '_type', 'detail_activity_area', 'relationship_status',
         'birth_place','job', 'annual_income', 'constellation', 'tobacco', 'alcohol','children','free_time',

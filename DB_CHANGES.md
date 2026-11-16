@@ -5,6 +5,32 @@
 
 ---
 
+## 2026-11-16 キャラ一覧をよみがな順に並べる（name_kana 追加）
+
+### 目的
+管理画面のキャラ一覧（PCMAX / ハッピーメール / Jmail / Ikukuru）を、カタカナ・漢字・ローマ字の名前も含めてあいうえお順に並べる。
+
+### コード変更
+- [app/models.py](app/models.py) 4モデルに `name_kana`（よみがな）を追加。
+  保存時によみがなが空で名前がかなだけなら自動入力（カタカナはひらがなに変換）する `fill_name_kana()` を `save()` で呼ぶ。
+- [app/admin.py](app/admin.py) 4つの Admin を `ordering = ('name_kana', 'name')` にし、編集画面に `name_kana` を追加。
+
+### 必要なDBスキーマ変更（SQL）
+```sql
+ALTER TABLE "pcmax" ADD COLUMN "name_kana" varchar(30) NULL;
+ALTER TABLE "happymail" ADD COLUMN "name_kana" varchar(30) NULL;
+ALTER TABLE "jmail" ADD COLUMN "name_kana" varchar(30) NULL;
+ALTER TABLE "Ikukuru" ADD COLUMN "name_kana" varchar(30) NULL;
+```
+
+### 適用状況
+- 本番DBに適用済み。既存キャラの name_kana も埋め戻し済み（漢字・ローマ字は手動で読みを設定）。
+
+### 管理画面でやること
+漢字やローマ字の名前のキャラを新しく作ったときは「よみがな」を手入力する（未入力だとリストの最後に並ぶ）。
+
+---
+
 ## 2026-06-26 PCMAX 足跡返しAI挨拶フラグ追加
 
 ### 目的

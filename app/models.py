@@ -32,6 +32,14 @@ class UserProfile(models.Model):
     def __str__(self):
         return self.user.username
 
+def fill_name_kana(obj):
+  # よみがな未入力で名前がかなだけなら自動入力（カタカナはひらがなに変換）
+  if obj.name_kana or not obj.name:
+    return
+  kana = "".join(chr(ord(c) - 0x60) if "ァ" <= c <= "ヶ" else c for c in obj.name)
+  if all("ぁ" <= c <= "ゖ" or c == "ー" for c in kana):
+    obj.name_kana = kana
+
 class Happymail(models.Model):
   age_list = [
     ("ナイショ","ナイショ"),
@@ -82,6 +90,7 @@ class Happymail(models.Model):
   id = models.BigAutoField(primary_key=True)
   user_id = models.ForeignKey(User, on_delete=models.CASCADE)
   name = models.CharField(max_length=30, blank=True, null=True, verbose_name="名前")
+  name_kana = models.CharField(max_length=30, blank=True, null=True, verbose_name="よみがな(一覧の並び順用)")
   login_id = models.CharField(max_length=30, blank=True, null=True, verbose_name="ログインID")
   password = models.CharField(max_length=30, blank=True, null=True, verbose_name="パスワード")
   fst_message = models.TextField(blank=True, null=True, verbose_name="1stメール")
@@ -130,6 +139,10 @@ class Happymail(models.Model):
   memo = models.TextField(blank=True, null=True, verbose_name="メモ")
   system_prompt = models.TextField(blank=True, null=True, verbose_name="システムプロンプト")
   mail_address_image = models.ImageField(upload_to='chara_images/', null=True, blank=True, verbose_name="メルアド画像")
+
+  def save(self, *args, **kwargs):
+    fill_name_kana(self)
+    super().save(*args, **kwargs)
 
   def __str__(self):
     return self.name  # ここで表示したいフィールドを選択します
@@ -230,6 +243,7 @@ class Pcmax(models.Model):
     ("すぐに仲良くなる", "すぐに仲良くなる"),("徐々に仲良くなる", "徐々に仲良くなる"),
     ]
   name = models.CharField(max_length=30, blank=True, null=True, verbose_name="名前")
+  name_kana = models.CharField(max_length=30, blank=True, null=True, verbose_name="よみがな(一覧の並び順用)")
   user_id = models.ForeignKey(User, on_delete=models.CASCADE)  
   login_id = models.CharField(max_length=30, blank=True, null=True, verbose_name="ログインID")
   password = models.CharField(max_length=30, blank=True, null=True, verbose_name="パスワード")
@@ -276,6 +290,10 @@ class Pcmax(models.Model):
   system_prompt = models.TextField(blank=True, null=True, verbose_name="システムプロンプト")
 
   
+  def save(self, *args, **kwargs):
+    fill_name_kana(self)
+    super().save(*args, **kwargs)
+
   def __str__(self):
     return self.name  # ここで表示したいフィールドを選択します
   
@@ -356,6 +374,7 @@ class Jmail(models.Model):
     "写真・動画",
   ]
   name = models.CharField(max_length=30, blank=True, null=True, verbose_name="名前")
+  name_kana = models.CharField(max_length=30, blank=True, null=True, verbose_name="よみがな(一覧の並び順用)")
   user_id = models.ForeignKey(User, on_delete=models.CASCADE)  
   login_id = models.CharField(max_length=30, blank=True, null=True, verbose_name="ログインID")
   password = models.CharField(max_length=30, blank=True, null=True, verbose_name="パスワード")
@@ -404,6 +423,7 @@ class Jmail(models.Model):
         self.submitted_users = []
         self.young_submitted_users = []
 
+    fill_name_kana(self)
     super().save(*args, **kwargs)
 
   def __str__(self):
@@ -437,6 +457,7 @@ class Ikukuru(models.Model):
     ]
 
   name = models.CharField(max_length=30, blank=True, null=True, verbose_name="名前")
+  name_kana = models.CharField(max_length=30, blank=True, null=True, verbose_name="よみがな(一覧の並び順用)")
   user_id = models.ForeignKey(User, on_delete=models.CASCADE)  
   login_mail_address = models.EmailField(null=True, blank=True, verbose_name="ログインメールアドレス")
   password = models.CharField(max_length=30, blank=True, null=True, verbose_name="ログインパスワード")
@@ -471,6 +492,10 @@ class Ikukuru(models.Model):
   is_active = models.BooleanField(default=True, verbose_name="アクティブ")
   memo = models.TextField(blank=True, null=True, verbose_name="メモ")
   
+  def save(self, *args, **kwargs):
+    fill_name_kana(self)
+    super().save(*args, **kwargs)
+
   def __str__(self):
     return "イククル" # ここで表示したいフィールドを選択します
   
