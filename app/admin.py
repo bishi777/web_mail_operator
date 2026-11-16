@@ -69,6 +69,7 @@ admin.site.register(User, UserAdmin)
 
 class PcmaxAdmin(admin.ModelAdmin):
     list_display = ('name', 'login_id', 'post_title', 'is_active','memo')  # 表示するフィールドを指定
+    ordering = ('name',)  # キャラ名順（ひらがな→カタカナ→漢字の文字コード順）
     # 編集可能なフィールドを指定（必要に応じて）
     fields = (
         'name', 'user_id', 'login_id', 'password',   'post_title', 'post_content', 'return_foot_message','mail_img',
@@ -124,6 +125,7 @@ admin.site.register(Pcmax, PcmaxAdmin)
 
 class HappymailAdmin(admin.ModelAdmin):
     list_display = ['name', 'post_title', 'login_id', 'is_active', 'memo']
+    ordering = ('name',)  # キャラ名順
     fields = [
         'user_id', 'name', 'login_id', 'password', 'post_title', 
         'post_contents', 'return_foot_message', 'fst_message',
@@ -200,6 +202,7 @@ admin.site.register(Happymail, HappymailAdmin)
 class JmailAdmin(admin.ModelAdmin):
     form = JmailAdminForm
     list_display = ['name',  'login_id', 'is_active','memo']
+    ordering = ('name',)  # キャラ名順
     fields = [
         'user_id', 'name', 'login_id', 'password', 'post_title', 
         'post_contents', 'return_foot_message', 'fst_message', 'post_return_message',
@@ -258,6 +261,7 @@ admin.site.register(Jmail, JmailAdmin)
 
 class IkukuruAdmin(admin.ModelAdmin):
     list_display = ['name',  'login_mail_address', 'is_active','memo']
+    ordering = ('name',)  # キャラ名順
     fields = [
         'user_id', 'name', 'login_mail_address', 'password',  'post_title','post_content',
         'fst_message',  'return_foot_message','second_message', 'condition_message', 'confirmation_mail', 'chara_image',
