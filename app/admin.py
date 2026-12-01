@@ -10,7 +10,34 @@ from django.utils.html import format_html
 from django.templatetags.static import static
 
 
-class JmailAdminForm(forms.ModelForm):
+class CharaStatusForm(forms.ModelForm):
+    # 編集画面の「状態」3択。DBは is_active / is_ready の2つのまま
+    status = forms.ChoiceField(
+        choices=[("active", "アクティブ"), ("ready", "準備中"), ("inactive", "非アクティブ")],
+        widget=forms.RadioSelect,
+        label="状態",
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        obj = self.instance
+        if obj.is_active:
+            self.fields["status"].initial = "active"
+        elif obj.is_ready:
+            self.fields["status"].initial = "ready"
+        else:
+            self.fields["status"].initial = "inactive"
+
+    def clean(self):
+        cleaned_data = super().clean()
+        status = cleaned_data.get("status")
+        if status:
+            self.instance.is_active = status == "active"
+            self.instance.is_ready = status == "ready"
+        return cleaned_data
+
+
+class JmailAdminForm(CharaStatusForm):
     things_interesting = forms.MultipleChoiceField(
         choices=[(v, v) for v in Jmail.list_of_things_interesting],
         widget=forms.CheckboxSelectMultiple,
@@ -86,6 +113,7 @@ def chara_status(obj):
 
 
 class PcmaxAdmin(admin.ModelAdmin):
+    form = CharaStatusForm
     list_display = (chara_name, 'login_id', 'post_title', chara_status,'memo')  # 表示するフィールドを指定
     ordering = ('name_kana', 'name')  # よみがな順（未入力はリストの最後）
     # 編集可能なフィールドを指定（必要に応じて）
@@ -99,7 +127,7 @@ class PcmaxAdmin(admin.ModelAdmin):
         'first_date_cost', 'travel', 'birth_place', 'education', 'annual_income', 'roommate',
         'marry', 'child', 'housework', 'sociability', 'fst_flug',
         'two_message_flug', 'rf_ai_intro_flug',
-        'system_prompt', 'memo', 'is_active', 'is_ready'
+        'system_prompt', 'memo', 'status'
               )
 
     def get_queryset(self, request):
@@ -142,6 +170,7 @@ admin.site.register(Pcmax, PcmaxAdmin)
 
 
 class HappymailAdmin(admin.ModelAdmin):
+    form = CharaStatusForm
     list_display = [chara_name, 'post_title', 'login_id', chara_status, 'memo']
     ordering = ('name_kana', 'name')  # よみがな順（未入力はリストの最後）
     fields = [
@@ -159,7 +188,7 @@ class HappymailAdmin(admin.ModelAdmin):
         "brothers_and_sisters", "until_we_met","date_expenses", 
         "prof_search_area", "prof_search_youngest_age", "prof_search_oldest_age", "prof_search_height_min", "prof_search_height_max",
         'system_prompt', 'date_created',
-        'is_active', 'is_ready', 'memo'
+        'status', 'memo'
         ]
 
     def get_queryset(self, request):
@@ -230,7 +259,7 @@ class JmailAdmin(admin.ModelAdmin):
         'self_promotion', 'activity_area', 'detail_activity_area', 'age', 'job',
         'looks','height', 'body_shape','personality','sexiness','blood_type',
         'system_prompt', 
-        'is_active', 'is_ready', 'memo', 'submitted_users', 'young_submitted_users',
+        'status', 'memo', 'submitted_users', 'young_submitted_users',
         ]
     
     def get_fields(self, request, obj=None):
@@ -278,6 +307,7 @@ class JmailAdmin(admin.ModelAdmin):
 admin.site.register(Jmail, JmailAdmin)
 
 class IkukuruAdmin(admin.ModelAdmin):
+    form = CharaStatusForm
     list_display = [chara_name,  'login_mail_address', chara_status,'memo']
     ordering = ('name_kana', 'name')  # よみがな順（未入力はリストの最後）
     fields = [
@@ -287,7 +317,7 @@ class IkukuruAdmin(admin.ModelAdmin):
         'birth_place','job', 'annual_income', 'constellation', 'tobacco', 'alcohol','children','free_time',
         'favorite_body_shape', 'cup',
         'gmail_address', 'gmail_password',
-        'is_active', 'is_ready', 'memo',
+        'status', 'memo',
         ]
     
     def get_fields(self, request, obj=None):
