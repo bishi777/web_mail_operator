@@ -10,11 +10,16 @@ from django.utils.html import format_html
 from django.templatetags.static import static
 
 
+class StatusRadioSelect(forms.RadioSelect):
+    # 選択肢の文字が浮かないよう、位置を整えるスタイル付きのテンプレート
+    template_name = "app/status_radio.html"
+
+
 class CharaStatusForm(forms.ModelForm):
     # 編集画面の「状態」3択。DBは is_active / is_ready の2つのまま
     status = forms.ChoiceField(
         choices=[("active", "アクティブ"), ("ready", "準備中"), ("inactive", "非アクティブ")],
-        widget=forms.RadioSelect,
+        widget=StatusRadioSelect,
         label="状態",
     )
 

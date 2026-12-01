@@ -1,0 +1,8 @@
+<style>
+  /* 管理画面の項目ラベル用スタイル（上余白・固定幅）が選択肢に効いて文字が浮くのを打ち消す */
+  .aligned #{{ widget.attrs.id }} { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+  .aligned #{{ widget.attrs.id }} > div { margin: 0; }
+  .aligned #{{ widget.attrs.id }} label { display: inline-flex; align-items: center; gap: 6px; float: none; width: auto; min-width: 0; padding: 0; margin: 0; }
+  .aligned #{{ widget.attrs.id }} input { margin: 0; }
+</style>
+{% include "django/forms/widgets/radio.html" %}
