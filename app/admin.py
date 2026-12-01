@@ -6,6 +6,8 @@ from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django.contrib.auth.admin import UserAdmin
 from django import forms
+from django.utils.html import format_html
+from django.templatetags.static import static
 
 
 class JmailAdminForm(forms.ModelForm):
@@ -73,8 +75,18 @@ def chara_name(obj):
     return obj.name
 
 
+# 一覧の「アクティブ」列。アクティブ / 準備中 / 非アクティブ の3状態で表示
+@admin.display(description="アクティブ", ordering="is_active")
+def chara_status(obj):
+    if obj.is_active:
+        return format_html('<img src="{}" alt="True">', static("admin/img/icon-yes.svg"))
+    if obj.is_ready:
+        return format_html('<span style="color:#e6a23c;font-weight:bold;">{}</span>', "準備中")
+    return format_html('<img src="{}" alt="False">', static("admin/img/icon-no.svg"))
+
+
 class PcmaxAdmin(admin.ModelAdmin):
-    list_display = (chara_name, 'login_id', 'post_title', 'is_active','memo')  # 表示するフィールドを指定
+    list_display = (chara_name, 'login_id', 'post_title', chara_status,'memo')  # 表示するフィールドを指定
     ordering = ('name_kana', 'name')  # よみがな順（未入力はリストの最後）
     # 編集可能なフィールドを指定（必要に応じて）
     fields = (
@@ -87,7 +99,7 @@ class PcmaxAdmin(admin.ModelAdmin):
         'first_date_cost', 'travel', 'birth_place', 'education', 'annual_income', 'roommate',
         'marry', 'child', 'housework', 'sociability', 'fst_flug',
         'two_message_flug', 'rf_ai_intro_flug',
-        'system_prompt', 'memo', 'is_active'
+        'system_prompt', 'memo', 'is_active', 'is_ready'
               )
 
     def get_queryset(self, request):
@@ -130,7 +142,7 @@ admin.site.register(Pcmax, PcmaxAdmin)
 
 
 class HappymailAdmin(admin.ModelAdmin):
-    list_display = [chara_name, 'post_title', 'login_id', 'is_active', 'memo']
+    list_display = [chara_name, 'post_title', 'login_id', chara_status, 'memo']
     ordering = ('name_kana', 'name')  # よみがな順（未入力はリストの最後）
     fields = [
         'user_id', 'name', 'name_kana', 'login_id', 'password', 'post_title', 
@@ -147,7 +159,7 @@ class HappymailAdmin(admin.ModelAdmin):
         "brothers_and_sisters", "until_we_met","date_expenses", 
         "prof_search_area", "prof_search_youngest_age", "prof_search_oldest_age", "prof_search_height_min", "prof_search_height_max",
         'system_prompt', 'date_created',
-        'is_active', 'memo'
+        'is_active', 'is_ready', 'memo'
         ]
 
     def get_queryset(self, request):
@@ -207,7 +219,7 @@ admin.site.register(Happymail, HappymailAdmin)
 
 class JmailAdmin(admin.ModelAdmin):
     form = JmailAdminForm
-    list_display = [chara_name,  'login_id', 'is_active','memo']
+    list_display = [chara_name,  'login_id', chara_status,'memo']
     ordering = ('name_kana', 'name')  # よみがな順（未入力はリストの最後）
     fields = [
         'user_id', 'name', 'name_kana', 'login_id', 'password', 'post_title', 
@@ -218,7 +230,7 @@ class JmailAdmin(admin.ModelAdmin):
         'self_promotion', 'activity_area', 'detail_activity_area', 'age', 'job',
         'looks','height', 'body_shape','personality','sexiness','blood_type',
         'system_prompt', 
-        'is_active', 'memo', 'submitted_users', 'young_submitted_users',
+        'is_active', 'is_ready', 'memo', 'submitted_users', 'young_submitted_users',
         ]
     
     def get_fields(self, request, obj=None):
@@ -266,7 +278,7 @@ class JmailAdmin(admin.ModelAdmin):
 admin.site.register(Jmail, JmailAdmin)
 
 class IkukuruAdmin(admin.ModelAdmin):
-    list_display = [chara_name,  'login_mail_address', 'is_active','memo']
+    list_display = [chara_name,  'login_mail_address', chara_status,'memo']
     ordering = ('name_kana', 'name')  # よみがな順（未入力はリストの最後）
     fields = [
         'user_id', 'name', 'name_kana', 'login_mail_address', 'password',  'post_title','post_content',
@@ -275,7 +287,7 @@ class IkukuruAdmin(admin.ModelAdmin):
         'birth_place','job', 'annual_income', 'constellation', 'tobacco', 'alcohol','children','free_time',
         'favorite_body_shape', 'cup',
         'gmail_address', 'gmail_password',
-        'is_active', 'memo',
+        'is_active', 'is_ready', 'memo',
         ]
     
     def get_fields(self, request, obj=None):

@@ -98,6 +98,7 @@ class Happymail(models.Model):
   post_title = models.CharField(max_length=30,blank=True, null=True, verbose_name="掲示板タイトル")
   post_contents = models.TextField(blank=True, null=True, verbose_name="掲示板内容文")
   is_active = models.BooleanField(default=True, verbose_name="アクティブ")
+  is_ready = models.BooleanField(default=False, verbose_name="準備中")
   date_created = models.DateTimeField(null=True, blank=True, verbose_name="作成日時")
   chara_image = models.ImageField(upload_to='chara_images/', null=True, blank=True, verbose_name="送付画像")
   fst_message = models.TextField(blank=True, null=True, verbose_name="1stメール")
@@ -142,6 +143,8 @@ class Happymail(models.Model):
 
   def save(self, *args, **kwargs):
     fill_name_kana(self)
+    if self.is_active:
+      self.is_ready = False  # アクティブにしたら準備中は外す
     super().save(*args, **kwargs)
 
   def __str__(self):
@@ -285,6 +288,7 @@ class Pcmax(models.Model):
   iikamo_sumitted_users = ArrayField(models.CharField(max_length=100),blank=True,default=list, verbose_name="いいかも送信済みユーザー")
   confirmation_mail = models.TextField(blank=True, null=True, verbose_name="メアド送信確認メッセージ")
   is_active = models.BooleanField(default=True, verbose_name="アクティブ")
+  is_ready = models.BooleanField(default=False, verbose_name="準備中")
   fst_flug = models.BooleanField(default=True, verbose_name="fstフラグ")
   memo = models.TextField(blank=True, null=True, verbose_name="メモ")
   system_prompt = models.TextField(blank=True, null=True, verbose_name="システムプロンプト")
@@ -292,6 +296,8 @@ class Pcmax(models.Model):
   
   def save(self, *args, **kwargs):
     fill_name_kana(self)
+    if self.is_active:
+      self.is_ready = False  # アクティブにしたら準備中は外す
     super().save(*args, **kwargs)
 
   def __str__(self):
@@ -402,6 +408,7 @@ class Jmail(models.Model):
   sexiness = models.CharField(max_length=10, choices=sexiness_list, null=True, blank=True, verbose_name="エッチ度")
   blood_type = models.CharField(max_length=5, choices=blood_type_list, null=True, blank=True, verbose_name="血液型")
   is_active = models.BooleanField(default=True, verbose_name="アクティブ")
+  is_ready = models.BooleanField(default=False, verbose_name="準備中")
   memo = models.TextField(blank=True, null=True, verbose_name="メモ")
   submitted_users = ArrayField(models.CharField(max_length=100),blank=True,default=list)
   young_submitted_users = ArrayField(models.CharField(max_length=100),blank=True,default=list)
@@ -424,6 +431,8 @@ class Jmail(models.Model):
         self.young_submitted_users = []
 
     fill_name_kana(self)
+    if self.is_active:
+      self.is_ready = False  # アクティブにしたら準備中は外す
     super().save(*args, **kwargs)
 
   def __str__(self):
@@ -490,10 +499,13 @@ class Ikukuru(models.Model):
   gmail_address = models.EmailField(null=True, blank=True, verbose_name="gmailアドレス")
   gmail_password = models.CharField(max_length=20,blank=True, null=True, verbose_name="Gmailパスワード")
   is_active = models.BooleanField(default=True, verbose_name="アクティブ")
+  is_ready = models.BooleanField(default=False, verbose_name="準備中")
   memo = models.TextField(blank=True, null=True, verbose_name="メモ")
   
   def save(self, *args, **kwargs):
     fill_name_kana(self)
+    if self.is_active:
+      self.is_ready = False  # アクティブにしたら準備中は外す
     super().save(*args, **kwargs)
 
   def __str__(self):

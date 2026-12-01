@@ -5,6 +5,33 @@
 
 ---
 
+## 2026-12-01 キャラの「準備中」状態を追加（is_ready 追加）
+
+### 目的
+管理画面のキャラ一覧で、アクティブ / 非アクティブ に加えて「準備中」を区別できるようにする（PCMAX / ハッピーメール / Jmail / Ikukuru）。
+
+### コード変更
+- [app/models.py](app/models.py) 4モデルに `is_ready = models.BooleanField(default=False, verbose_name="準備中")` を追加。
+  保存時に `is_active=True` なら `is_ready` を自動で False にする。
+- [app/admin.py](app/admin.py) 一覧の「アクティブ」列を `chara_status`（✓ / 準備中 / ✗）に変更、編集画面に `is_ready` を追加。
+- `is_active` の意味は変えていない（デスクトップ側の取得条件・アクティブ上限はそのまま）。準備中のキャラは非アクティブ扱いでデスクトップ側には渡らない。
+
+### 必要なDBスキーマ変更（SQL）
+```sql
+ALTER TABLE "pcmax" ADD COLUMN "is_ready" boolean DEFAULT false NOT NULL;
+ALTER TABLE "happymail" ADD COLUMN "is_ready" boolean DEFAULT false NOT NULL;
+ALTER TABLE "jmail" ADD COLUMN "is_ready" boolean DEFAULT false NOT NULL;
+ALTER TABLE "Ikukuru" ADD COLUMN "is_ready" boolean DEFAULT false NOT NULL;
+```
+
+### 適用状況
+- 本番DBに適用済み（既存キャラはすべて `False`）。
+
+### 管理画面でやること
+準備中のキャラは編集画面で「アクティブ」を外して「準備中」にチェック。アクティブにしたら準備中は自動で外れる。
+
+---
+
 ## 2026-11-16 キャラ一覧をよみがな順に並べる（name_kana 追加）
 
 ### 目的
