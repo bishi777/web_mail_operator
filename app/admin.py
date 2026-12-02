@@ -11,12 +11,17 @@ from django.utils.html import format_html
 from django.templatetags.static import static
 
 
+class StatusRadioSelect(AdminRadioSelect):
+    # 選択肢の間隔とラジオ・文字の高さを整えるスタイル付き
+    template_name = "app/status_radio.html"
+
+
 class CharaStatusForm(forms.ModelForm):
     # 編集画面の「状態」3択。DBは is_active / is_ready の2つのまま
     status = forms.ChoiceField(
         choices=[("active", "アクティブ"), ("ready", "準備中"), ("inactive", "非アクティブ")],
         # 管理画面標準の横並びラジオ（PC・スマホどちらの表示にも対応）
-        widget=AdminRadioSelect(attrs={"class": "radiolist inline"}),
+        widget=StatusRadioSelect(attrs={"class": "radiolist inline"}),
         label="状態",
     )
 

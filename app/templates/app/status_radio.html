@@ -1,0 +1,7 @@
+<style>
+  /* 選択肢が項目ラベル用の固定幅で広がるのと、ラジオと文字の高さのずれを直す */
+  .aligned #{{ widget.attrs.id }} label { width: auto; min-width: 0; }
+  .aligned #{{ widget.attrs.id }} div { padding-right: 24px; }
+  .aligned #{{ widget.attrs.id }} input[type="radio"] { vertical-align: middle; margin: -3px 6px 0 0; }
+</style>
+{% include "admin/widgets/radio.html" %}
