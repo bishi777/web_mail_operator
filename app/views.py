@@ -4,6 +4,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login
 from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
+from django.db.models import Q
 from .models import *
 from .serializers import *
 from rest_framework.response import Response
@@ -42,18 +43,23 @@ class UserDataView(APIView):
                 # 次回のアップデートでuser_emailと統合する
                 userprofile_serializer.data[0]["recieve_mailaddress"] = userprofile_serializer.data[0]["user_email"]
 
-                happymail_data = Happymail.objects.filter(user_id=user.id, is_active=True)
+                # include_ready=1 のときは準備中のキャラも含める（プロフ編集などの準備作業用）
+                active_filter = Q(is_active=True)
+                if request.data.get('include_ready') in ('1', 'true', 'True', True):
+                    active_filter |= Q(is_ready=True)
+
+                happymail_data = Happymail.objects.filter(active_filter, user_id=user.id)
                 # happymail_serializer = HappymailSerializer(happymail_data, many=True)
                 # リクエストコンテキストをシリアライザに渡す
                 happymail_serializer = HappymailSerializer(happymail_data, many=True, context={'request': request})
                 
-                pcmax_data = Pcmax.objects.filter(user_id=user.id, is_active=True)
+                pcmax_data = Pcmax.objects.filter(active_filter, user_id=user.id)
                 pcmax_serializer = PcmaxSerializer(pcmax_data, many=True)
 
-                jmail_data = Jmail.objects.filter(user_id=user.id, is_active=True)
+                jmail_data = Jmail.objects.filter(active_filter, user_id=user.id)
                 jmail_serializer = JmailSerializer(jmail_data, many=True)
 
-                ikukuru_data = Ikukuru.objects.filter(user_id=user.id, is_active=True)
+                ikukuru_data = Ikukuru.objects.filter(active_filter, user_id=user.id)
                 ikukuru_serializer = IkukuruSerializer(ikukuru_data, many=True)
 
                 print(jmail_serializer.data,)
