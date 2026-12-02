@@ -1,4 +1,5 @@
 from django.contrib import admin
+from django.contrib.admin.widgets import AdminRadioSelect
 from .models import *
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -10,16 +11,12 @@ from django.utils.html import format_html
 from django.templatetags.static import static
 
 
-class StatusRadioSelect(forms.RadioSelect):
-    # 選択肢の文字が浮かないよう、位置を整えるスタイル付きのテンプレート
-    template_name = "app/status_radio.html"
-
-
 class CharaStatusForm(forms.ModelForm):
     # 編集画面の「状態」3択。DBは is_active / is_ready の2つのまま
     status = forms.ChoiceField(
         choices=[("active", "アクティブ"), ("ready", "準備中"), ("inactive", "非アクティブ")],
-        widget=StatusRadioSelect,
+        # 管理画面標準の横並びラジオ（PC・スマホどちらの表示にも対応）
+        widget=AdminRadioSelect(attrs={"class": "radiolist inline"}),
         label="状態",
     )
 
